@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2D Platformer Game</title>
+    <style>
+        body { margin: 0; }
+        canvas { background: white; display: block; margin: 0 auto; }
+    </style>
+</head>
+<body>
+    <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let elf = { x: 50, y: 300, width: 30, height: 30, dy: 0, jumpStrength: -10, gravity: 0.5, isJumping: false };
+        let walls = [{ x: 400, y: 320, width: 20, height: 80 }];
+
+        function drawElf() {
+            ctx.fillStyle = 'black';
+            ctx.fillRect(elf.x, elf.y, elf.width, elf.height);
+        }
+
+        function drawWalls() {
+            ctx.fillStyle = 'black';
+            walls.forEach(wall => ctx.fillRect(wall.x, wall.y, wall.width, wall.height));
+        }
+
+        function update() {
+            elf.y += elf.dy;
+            elf.dy += elf.gravity;
+
+            if (elf.y + elf.height > canvas.height) {
+                elf.y = canvas.height - elf.height;
+                elf.dy = 0;
+                elf.isJumping = false;
+            }
+
+            walls.forEach(wall => {
+                if (elf.x + elf.width > wall.x && elf.x < wall.x + wall.width && elf.y + elf.height > wall.y) {
+                    elf.y = wall.y - elf.height;
+                    elf.dy = 0;
+                }
+            });
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawWalls();
+            drawElf();
+        }
+
+        function jump() {
+            if (!elf.isJumping) {
+                elf.isJumping = true;
+                elf.dy = elf.jumpStrength;
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                jump();
+            }
+        });
+
+        function gameLoop() {
+            update();
+            requestAnimationFrame(gameLoop);
+        }
+
+        gameLoop();
+    </script>
+</body>
+</html>
